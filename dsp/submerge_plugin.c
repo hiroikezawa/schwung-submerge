@@ -186,6 +186,8 @@ static int get_param(void *instance, const char *key, char *buf, int size) {
             e->p[SM_P_MOTION], e->p[SM_P_BLUR], e->p[SM_P_FEEDBACK], e->p[SM_P_DARK]);
     } else if (!strcmp(key, "version")) {
         return copy_text(buf, size, kVersion);
+    } else if (!strcmp(key, "asleep")) {
+        n = snprintf(buf, size, "%d", e->asleep);
     } else if (!strcmp(key, "nan_resets")) {
         n = snprintf(buf, size, "%d", e->nan_resets);
     } else if (!strcmp(key, "governor")) {

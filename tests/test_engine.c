@@ -162,6 +162,31 @@ static void test_dry(void) {
     api->destroy_instance(in);
 }
 
+static void test_sleep(void) {
+    void *in = make(1.0f);
+    extreme(in);
+    fill_drums(A, SEC(2), 0.8f);
+    run(in, A, NULL, SEC(2));
+    check(!strcmp(getp(in, "asleep"), "0"), "MIX 100 does not sleep", 0);
+    setp(in, "mix", 0);
+    run(in, A, NULL, SEC(1));
+    check(!strcmp(getp(in, "asleep"), "1"), "MIX 0 sleeps once landed", 0);
+    /* waking starts from silence: silent input gives exact silence */
+    setp(in, "mix", 1);
+    memset(A, 0, sizeof(float) * 2 * (size_t)SEC(1));
+    run(in, A, B, SEC(1));
+    double pk = 0;
+    for (long i = 0; i < 2 * SEC(1); ++i) if (fabs(B[i]) > pk) pk = fabs(B[i]);
+    check(!strcmp(getp(in, "asleep"), "0") && pk == 0.0,
+          "MIX up wakes from silence (peak of a silent input)", pk);
+    fill_drums(A, SEC(2), 0.8f);
+    run(in, A, B, SEC(2));
+    pk = 0;
+    for (long i = 0; i < 2 * SEC(2); ++i) if (fabs(B[i]) > pk) pk = fabs(B[i]);
+    check(pk > 0.05, "woken field is audible (peak)", pk);
+    api->destroy_instance(in);
+}
+
 /* At MIX 100 the output must not contain the input itself: least-squares
  * gain of the input in the output, at lags 0..5 ms, must be tiny. */
 static void test_wet(void) {
@@ -452,6 +477,7 @@ int main(void) {
     B = calloc(2 * (size_t)SCRATCH, sizeof(float));
     test_48k();
     test_dry();
+    test_sleep();
     test_wet();
     test_silence();
     test_impulse();

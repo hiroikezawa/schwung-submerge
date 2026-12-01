@@ -26,6 +26,7 @@ int main(void) {
     const struct { const char *name; float v[8]; } cfg[] = {
         {"defaults", {0.5f, 0.7f, 49.0f, 3.4f, 0.4f, 0.5f, 0.35f, 0.4f}},
         {"all max", {1, 1, 120, 25, 1, 1, 1, 1}},
+        {"all max, MIX 0", {0, 1, 120, 25, 1, 1, 1, 1}},
     };
     int16_t buf[256];
     uint32_t rng = 1;

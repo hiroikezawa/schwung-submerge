@@ -293,6 +293,23 @@ static inline float knee(float x) {
 
 /* Returns 1 when the chunk is exactly dry (out == in). */
 static int process_chunk(sm_engine *e, const float *in, float *out, int n) {
+    /* MIX 0 and landed there: the output is exactly the input, so nothing
+     * runs (it used to compute the whole field and discard it). */
+    if (e->p[SM_P_MIX] <= 0.0f && e->s[SM_P_MIX] <= 0.0f &&
+        e->dry_g == 1.0f && e->wet_g == 0.0f) {
+        e->asleep = 1;
+        if (out != in) memmove(out, in, sizeof(float) * 2 * (size_t)n);
+        return 1;
+    }
+    if (e->asleep) {
+        /* Waking: start from silence (the memories are stale) with the knobs
+         * on their targets; MIX still fades in from 0. */
+        e->asleep = 0;
+        sm_engine_reset(e);
+        for (int i = 0; i < SM_P_COUNT; ++i)
+            if (i != SM_P_MIX) e->s[i] = e->p[i];
+        e->tone_log = logf(e->p[SM_P_TONE]);
+    }
     float dry_to, wet_to;
     control(e, n, &dry_to, &wet_to);
     const float dry0 = e->dry_g, wet0 = e->wet_g;

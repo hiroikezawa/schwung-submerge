@@ -68,6 +68,9 @@ typedef struct {
     /* modulation */
     sm_wander wander[SM_WANDERERS];
 
+    /* MIX 0 (landed): nothing runs; waking restarts from silence */
+    int asleep;
+
     /* diagnostics */
     int nan_resets;
     float last_wet_peak;
